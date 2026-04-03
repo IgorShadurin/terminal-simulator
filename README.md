@@ -1,172 +1,120 @@
 # Terminal Simulator
 
-A Next.js + TypeScript + Tailwind 4 project that renders a full-screen Chrome mock with draggable terminal windows on top.
+Terminal Simulator is a configurable Chrome and terminal workspace for demos, landing pages, product mockups, launch videos, and screenshots.
 
-The default scene uses:
-- a Google search page in Chrome dark mode
-- a Next.js query with real data sourced from official Next.js docs and the `vercel/next.js` repository
-- Codex CLI-inspired terminal windows with a light macOS Terminal action-log style
+It recreates a realistic browser scene with stacked macOS-style windows and animated coding activity, so you can present Codex, Claude, Chrome, Google search results, and other AI or CLI workflows in a way that feels believable on first view.
 
-## Run
+## What You Get
+
+- A full-screen Chrome mock with multiple tabs.
+- Draggable and resizable macOS-style terminal windows.
+- Animated terminal activity for Codex-style coding sessions.
+- Reusable window layouts that you can copy back into the project config.
+- Dark mode and light mode support.
+- Configurable tabs, titles, prompts, placements, sizes, and mocked terminal logs.
+
+## Who This Is For
+
+Use this project if you need to:
+
+- build a hero section for an AI coding product
+- create marketing screenshots without recording a real session
+- mock Codex, Claude, or other terminal-first workflows
+- present a browser plus agent workspace in a realistic way
+- reuse one layout across product pages, decks, and social assets
+
+## Default Scene
+
+The default setup shows:
+
+- Chrome in dark mode
+- a Google-style search results page about Next.js
+- multiple active tabs
+- six animated terminal windows on top of the browser
+- Codex CLI-inspired terminal streams with different speeds and different tasks
+
+## Quick Start
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`.
+Open `http://localhost:3000`.
 
-## Configuration
+## How To Customize
 
-All scene configuration lives in [lib/scene-data.ts](./lib/scene-data.ts).
-All config types live in [lib/simulator-types.ts](./lib/simulator-types.ts).
-There is no runtime settings panel. Configuration is code-only.
+All customization is done in code.
 
-### Browser config
+Main file:
+- [lib/scene-data.ts](./lib/scene-data.ts)
 
-`browser.theme`
-- `"dark"` or `"light"`
-- Controls Chrome shell and Google page styling
+Types:
+- [lib/simulator-types.ts](./lib/simulator-types.ts)
 
-`browser.tabs`
-- Controls the full Chrome tab strip
-- Each tab supports `id`, `title`, `kind`, and optional `active`
-- `kind` changes the small favicon-style dot color
-- The default scene renders 10 tabs
+You can change:
 
-`browser.address`
-- The address shown in the Chrome address bar
+- browser theme
+- search query
+- Chrome tabs and titles
+- terminal titles
+- terminal themes
+- window positions and sizes
+- mocked coding activity
+- animation speed patterns
 
-`browser.query`
-- The Google query shown in the search input
+## Save A Layout
 
-`browser.navItems`
-- The top navigation row under the search input
+Move and resize the windows in the browser.
 
-`browser.filters`
-- The suggestion chips row
+Then press:
 
-`browser.stats`
-- The result count line
+- `Cmd+C` on macOS
+- `Ctrl+C` on Windows or Linux
 
-`browser.overview`
-- AI Overview content block
-- Includes `label`, `text`, `bullets`, and `source`
+The current window placements are copied in a ready-to-paste config format.
 
-`browser.sidePanel`
-- Right-side summary cards next to the overview
+You can paste that export back into [lib/scene-data.ts](./lib/scene-data.ts) and reuse the exact layout later.
 
-`browser.results`
-- Standard search results list
-- Each result includes `title`, `url`, `breadcrumb`, `snippet`
-- Optional `sitelinks` render a two-column sitelink block under a result
+## Why It Looks Better Than A Static Mock
 
-`browser.relatedSearches`
-- Right-column related search pills
+This project is designed to feel active instead of flat.
 
-### Terminal config
+- Each terminal has different content.
+- Each terminal runs at a different speed.
+- Code, diffs, outputs, waits, and edits are rendered as separate log actions.
+- The browser and terminal layers are configurable without rewriting the UI.
 
-Each terminal entry in `terminals` controls one draggable, resizable window.
+## Typical Use Cases
 
-`theme`
-- `"dark"` or `"light"`
-- Controls the macOS title bar and terminal body styling
-- The current default terminals use `"dark"`
+- AI product landing pages
+- startup demos
+- product teaser videos
+- launch screenshots
+- portfolio case studies
+- presentation backgrounds
+- interactive storytelling for developer tools
 
-`title`
-- Title bar text
+## Technical Footer
 
-`appName`
-- Reserved for future non-Codex terminal app variants
+Framework:
+- Next.js
+- TypeScript
+- Tailwind CSS 4
 
-`placement`
-- Initial position and size, in percentages
-- `top`, `left`, `width`, `height`, `zIndex`
-- The default scene reads these from `terminalPlacements`
-
-`activity.speed`
-- Animation speed for the live coding stream
-- Lower numbers advance faster
-
-`activity.items`
-- Ordered Codex-style log entries
-- Supports:
-  - `narrative`
-  - `divider`
-  - `action`
-- `action.children` supports:
-  - `tree`
-  - `code`
-  - `output`
-  - `diff`
-
-`activity.actionSpeedPattern`
-`activity.narrativeSpeedPattern`
-`activity.codeSpeedPattern`
-`activity.outputSpeedPattern`
-- Optional speed multipliers for different parts of the stream
-- This is how one terminal can burst through code faster than its narrative text, or vice versa
-
-## Behavior
-
-### Draggable windows
-
-Terminal windows are movable by dragging the title bar.
-The current position is runtime-only and starts from the values in `placement`.
-
-### Resizable windows
-
-Terminal windows can be resized from edges and corners.
-The southeast corner includes a visible resize grip.
-The current size is runtime-only and starts from the values in `placement`.
-
-### Copy current layout
-
-Press `Cmd+C` on macOS or `Ctrl+C` on other platforms while the page is focused.
-The app copies the current terminal placement config to the clipboard in this exact format:
-
-```ts
-export const terminalPlacements = {
-  "terminal-a": { top: 7, left: 4, width: 31, height: 30, zIndex: 2 },
-} satisfies Record<string, WindowPlacement>;
-```
-
-You can paste that block back into [lib/scene-data.ts](./lib/scene-data.ts) and reuse it directly.
-
-### Adaptive terminal content
-
-Terminal content adapts to actual rendered window size.
-Smaller windows reduce font sizes and spacing automatically.
-This keeps the live coding stream visible when windows are narrow or short.
-
-### Animated coding streams
-
-Each terminal has its own Codex-style log, pacing, and file/task content.
-The default scene intentionally varies both the pacing and the log structure so the windows do not look cloned.
-
-## File structure
-
+Key project files:
 - `app/page.tsx`: page entry
-- `components/browser/chrome-browser.tsx`: Chrome shell and browser frame
-- `components/browser/google-results-page.tsx`: Google results UI
-- `components/terminal/terminal-window.tsx`: draggable and resizable terminal window wrapper
-- `components/terminal/codex-terminal-content.tsx`: adaptive Codex CLI-style content with animated work streams
-- `components/simulator/terminal-simulator.tsx`: full-screen stage composition and drag stacking
-- `components/ui/*`: shared macOS window pieces
-- `lib/codex-terminal-mocks.ts`: default Codex action-log mock data
-- `lib/scene-data.ts`: all editable scene data
+- `components/browser/chrome-browser.tsx`: Chrome shell
+- `components/browser/google-results-page.tsx`: Google-style results UI
+- `components/terminal/terminal-window.tsx`: draggable and resizable terminal window
+- `components/terminal/codex-terminal-content.tsx`: animated terminal log renderer
+- `components/terminal/terminal-code-line.tsx`: syntax-highlighted code line renderer
+- `components/simulator/terminal-simulator.tsx`: stage composition and placement export
+- `lib/codex-terminal-mocks.ts`: default terminal activity mocks
+- `lib/scene-data.ts`: editable scene configuration
 - `lib/simulator-types.ts`: typed config model
 
-## Source basis for current mock data
-
-The default Next.js search content is based on:
-- Next.js App Router docs: `https://nextjs.org/docs/app`
-- Next.js Learn: `https://nextjs.org/learn`
-- Next.js dashboard App Router course: `https://nextjs.org/learn/dashboard-app`
-- Next.js getting started chapter: `https://nextjs.org/learn/dashboard-app/getting-started`
-- GitHub repo: `https://github.com/vercel/next.js`
-
-## Icon assets
-
-The browser tab favicons are local SVG files in `public/favicons`.
-They use MIT-licensed Tabler Icons as non-trademark generic substitutes instead of copyrighted site favicons.
+Notes:
+- Browser tab icons are local SVG assets in `public/favicons`.
+- Terminal streams are capped in memory so the animation can run indefinitely without unbounded growth.
+- The default search content is based on official Next.js documentation and the `vercel/next.js` repository.
