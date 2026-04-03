@@ -1,4 +1,5 @@
-import type { SimulatorScene } from "@/lib/simulator-types";
+import type { SimulatorScene, TerminalWindowConfig, WindowPlacement } from "@/lib/simulator-types";
+import { terminalActivities } from "@/lib/codex-terminal-mocks";
 
 const startup = {
   version: "v0.118.0",
@@ -6,11 +7,35 @@ const startup = {
   directory: "~/web/terminal-simulator",
 };
 
+function terminal(config: TerminalWindowConfig): TerminalWindowConfig {
+  return config;
+}
+
+export const terminalPlacements = {
+  "terminal-a": { top: 7, left: 4, width: 31.29, height: 46.11, zIndex: 2 },
+  "terminal-b": { top: 3.97, left: 35.77, width: 31.12, height: 49.37, zIndex: 3 },
+  "terminal-c": { top: 1.69, left: 67.89, width: 27.98, height: 46.81, zIndex: 4 },
+  "terminal-d": { top: 56.38, left: 3.11, width: 33.4, height: 42.13, zIndex: 2 },
+  "terminal-e": { top: 54.06, left: 36.41, width: 34.58, height: 45.94, zIndex: 5 },
+  "terminal-f": { top: 51.96, left: 68.31, width: 30.86, height: 46.86, zIndex: 6 },
+} satisfies Record<string, WindowPlacement>;
+
 export const defaultScene: SimulatorScene = {
   browser: {
     title: "Next.js Search",
     theme: "dark",
-    activeTabTitle: "next.js app router - Google Search",
+    tabs: [
+      { id: "tab-1", title: "critical issues", kind: "google" },
+      { id: "tab-2", title: "App Router — Next.js", kind: "docs" },
+      { id: "tab-3", title: "terminal-simulator", kind: "generic" },
+      { id: "tab-4", title: "vercel/next.js", kind: "github" },
+      { id: "tab-5", title: "Codex CLI", kind: "openai" },
+      { id: "tab-6", title: "server components", kind: "google" },
+      { id: "tab-7", title: "routing patterns", kind: "docs" },
+      { id: "tab-8", title: "lint output", kind: "generic" },
+      { id: "tab-9", title: "next.js app router", kind: "google", active: true },
+      { id: "tab-10", title: "issue tracker", kind: "github" },
+    ],
     address: "google.com/search?q=next.js+app+router",
     query: "next.js app router",
     navItems: ["AI Mode", "All", "Images", "News", "Videos", "Forums", "More", "Tools"],
@@ -92,73 +117,77 @@ export const defaultScene: SimulatorScene = {
     ],
   },
   terminals: [
-    {
+    terminal({
       id: "terminal-a",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex --model gpt-5.4-high",
       theme: "dark",
-      placement: { top: 6, left: 4, width: 30, height: 24, zIndex: 2 },
+      placement: terminalPlacements["terminal-a"],
       startup,
       tip: "Tip: New Use /fast to enable our fastest inference at 2X plan usage.",
       prompt: "Audit the browser shell and compare spacing against Chrome.",
       footer: "gpt-5.4 high · 100% left · ~/web/terminal-simulator",
-    },
-    {
+      activity: terminalActivities["terminal-a"],
+    }),
+    terminal({
       id: "terminal-b",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex --sandbox danger-full-access",
       theme: "dark",
-      placement: { top: 8, left: 39, width: 27, height: 22, zIndex: 3 },
+      placement: terminalPlacements["terminal-b"],
       startup,
       tip: "Tip: Use /rename to rename your threads for easier thread resuming.",
-      statusLine: "• Booting MCP server: chrome-devtools (0s • esc to interrupt)",
       prompt: "Explain how the App Router docs are organized.",
       footer: "gpt-5.4 high · 100% left · ~/web/terminal-simulator",
-    },
-    {
+      activity: terminalActivities["terminal-b"],
+    }),
+    terminal({
       id: "terminal-c",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex README pass",
       theme: "dark",
-      placement: { top: 11, left: 72, width: 22, height: 18, zIndex: 4 },
+      placement: terminalPlacements["terminal-c"],
       startup,
       tip: "Tip: Use /model to switch models without leaving the session.",
       prompt: "Update README with the new browser and drag model.",
       footer: "gpt-5.4 high · 100% left · ~/web/terminal-simulator",
-    },
-    {
+      activity: terminalActivities["terminal-c"],
+    }),
+    terminal({
       id: "terminal-d",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex config refactor",
       theme: "dark",
-      placement: { top: 55, left: 8, width: 24, height: 16, zIndex: 2 },
+      placement: terminalPlacements["terminal-d"],
       startup,
       tip: "Tip: Press Esc to interrupt long-running startup tasks.",
       prompt: "Refactor the scene config into smaller browser sections.",
       footer: "gpt-5.4 high · 100% left · ~/web/terminal-simulator",
-    },
-    {
+      activity: terminalActivities["terminal-d"],
+    }),
+    terminal({
       id: "terminal-e",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex adaptive stream",
       theme: "dark",
-      placement: { top: 43, left: 43, width: 29, height: 19, zIndex: 5 },
+      placement: terminalPlacements["terminal-e"],
       startup,
       tip: "Tip: New Use /fast to enable our fastest inference at 2X plan usage.",
-      statusLine: "• Starting MCP servers (1/2): chrome-devtools (1s • esc to interrupt)",
       prompt: "Make terminal content adaptive to window width.",
       footer: "gpt-5.4 high · 100% left · ~/web/terminal-simulator",
-    },
-    {
+      activity: terminalActivities["terminal-e"],
+    }),
+    terminal({
       id: "terminal-f",
       appName: "codex",
-      title: "test — terminal-simulator — codex",
+      title: "terminal-simulator — codex • node ~/.nvm/versions/node/v24.11.1/bin/codex drag shell",
       theme: "dark",
-      placement: { top: 66, left: 78, width: 18, height: 15, zIndex: 6 },
+      placement: terminalPlacements["terminal-f"],
       startup,
       tip: "Tip: Use /init to create a CLAUDE.md file with instructions for Codex.",
       prompt: "Search the repo for drag handle regressions.",
       footer: "gpt-5.4 high · 99% left · ~/web/terminal-simulator",
-    },
+      activity: terminalActivities["terminal-f"],
+    }),
   ],
 };

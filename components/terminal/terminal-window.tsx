@@ -10,17 +10,28 @@ import { CodexTerminalContent } from "@/components/terminal/codex-terminal-conte
 import { MacWindowFrame } from "@/components/ui/mac-window-frame";
 import { TrafficLights } from "@/components/ui/traffic-lights";
 
+type ResizeDirection = "n" | "e" | "s" | "w" | "ne" | "nw" | "se" | "sw";
+
 type TerminalWindowProps = {
   stageRef: React.RefObject<HTMLDivElement | null>;
   terminal: TerminalWindowConfig;
+  placement: WindowPlacement;
   isFront: boolean;
   onFocus: (id: string) => void;
+  onPlacementChange: (id: string, placement: WindowPlacement) => void;
 };
 
-export function TerminalWindow({ isFront, onFocus, stageRef, terminal }: TerminalWindowProps) {
+const MIN_WIDTH_PX = 250;
+const MIN_HEIGHT_PX = 160;
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function TerminalWindow({ isFront, onFocus, onPlacementChange, placement, stageRef, terminal }: TerminalWindowProps) {
   const windowRef = useRef<HTMLDivElement | null>(null);
-  const [placement, setPlacement] = useState<WindowPlacement>(terminal.placement);
   const [density, setDensity] = useState<"micro" | "compact" | "regular" | "roomy">("regular");
+  const isDark = terminal.theme === "dark";
 
   useEffect(() => {
     const element = windowRef.current;
@@ -55,10 +66,9 @@ export function TerminalWindow({ isFront, onFocus, stageRef, terminal }: Termina
     [isFront, placement],
   );
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const stage = stageRef.current;
-    const windowEl = windowRef.current;
-    if (!stage || !windowEl) return;
+    if (!stage) return;
 
     onFocus(terminal.id);
 
@@ -76,11 +86,11 @@ export function TerminalWindow({ isFront, onFocus, stageRef, terminal }: Termina
       const deltaX = ((moveEvent.clientX - startX) / stageRect.width) * 100;
       const deltaY = ((moveEvent.clientY - startY) / stageRect.height) * 100;
 
-      setPlacement((current) => ({
-        ...current,
-        left: Math.max(0, Math.min(maxLeft, initialLeft + deltaX)),
-        top: Math.max(0, Math.min(maxTop, initialTop + deltaY)),
-      }));
+      onPlacementChange(terminal.id, {
+        ...placement,
+        left: clamp(initialLeft + deltaX, 0, maxLeft),
+        top: clamp(initialTop + deltaY, 0, maxTop),
+      });
     };
 
     const onUp = () => {
@@ -92,32 +102,115 @@ export function TerminalWindow({ isFront, onFocus, stageRef, terminal }: Termina
     window.addEventListener("pointerup", onUp);
   };
 
-  const isDark = terminal.theme === "dark";
+  const startResize = (direction: ResizeDirection) => (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.stopPropagation();
+
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    onFocus(terminal.id);
+
+    const stageRect = stage.getBoundingClientRect();
+    const minWidth = (MIN_WIDTH_PX / stageRect.width) * 100;
+    const minHeight = (MIN_HEIGHT_PX / stageRect.height) * 100;
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const initial = placement;
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const deltaX = ((moveEvent.clientX - startX) / stageRect.width) * 100;
+      const deltaY = ((moveEvent.clientY - startY) / stageRect.height) * 100;
+
+      let nextTop = initial.top;
+      let nextLeft = initial.left;
+      let nextWidth = initial.width;
+      let nextHeight = initial.height;
+
+      if (direction.includes("e")) {
+        nextWidth = clamp(initial.width + deltaX, minWidth, 100 - initial.left);
+      }
+
+      if (direction.includes("s")) {
+        nextHeight = clamp(initial.height + deltaY, minHeight, 100 - initial.top);
+      }
+
+      if (direction.includes("w")) {
+        const proposedLeft = clamp(initial.left + deltaX, 0, initial.left + initial.width - minWidth);
+        nextWidth = initial.width + (initial.left - proposedLeft);
+        nextLeft = proposedLeft;
+      }
+
+      if (direction.includes("n")) {
+        const proposedTop = clamp(initial.top + deltaY, 0, initial.top + initial.height - minHeight);
+        nextHeight = initial.height + (initial.top - proposedTop);
+        nextTop = proposedTop;
+      }
+
+      onPlacementChange(terminal.id, {
+        ...placement,
+        top: nextTop,
+        left: nextLeft,
+        width: nextWidth,
+        height: nextHeight,
+      });
+    };
+
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   return (
-    <div ref={windowRef} style={style} className="absolute touch-none" onPointerDown={() => onFocus(terminal.id)}>
+    <div ref={windowRef} style={style} className="absolute touch-none select-none" onPointerDown={() => onFocus(terminal.id)}>
       <MacWindowFrame
         className={cn(
           "h-full w-full shadow-[0_14px_30px_rgba(15,23,42,0.2)]",
-          isDark ? "bg-[#2b303b]" : "bg-[#f3f4f6]",
+          isDark ? "bg-[#1f2430]" : "bg-[#ffffff]",
         )}
-        contentClassName={isDark ? "bg-[#2b303b]" : "bg-[#f3f4f6]"}
+        contentClassName={isDark ? "bg-[#1f2430]" : "bg-[#ffffff]"}
         header={
-          <header
-            onPointerDown={handlePointerDown}
+        <header
+          onPointerDown={startDrag}
+          className={cn(
+            "relative flex cursor-grab items-center justify-center border-b px-3",
+            density === "micro" ? "h-[28px]" : density === "compact" ? "h-[30px]" : "h-[32px]",
+            isDark ? "border-white/8 bg-[#2b313d] text-[#cfd5df]" : "border-black/8 bg-[#f6f6f7] text-[#5f6368]",
+          )}
+        >
+          <div className="absolute left-3 top-1/2 -translate-y-1/2">
+            <TrafficLights size="sm" />
+          </div>
+          <div
             className={cn(
-              "grid cursor-grab grid-cols-[78px_minmax(0,1fr)] items-center border-b px-3",
-              density === "micro" ? "h-[28px]" : density === "compact" ? "h-[30px]" : "h-[32px]",
-              "border-black/8 bg-[#f6f6f7] text-[#5f6368]",
+              "max-w-[calc(100%-96px)] truncate text-center font-semibold tracking-[-0.01em]",
+              density === "micro" ? "text-[9px]" : "text-[11px]",
             )}
           >
-            <TrafficLights size="sm" />
-            <div className={cn("truncate text-center font-medium", density === "micro" ? "text-[10px]" : "text-[12px]")}>{terminal.title}</div>
-          </header>
+            {terminal.title}
+          </div>
+        </header>
         }
       >
         <CodexTerminalContent terminal={terminal} density={density} />
       </MacWindowFrame>
+
+      <div onPointerDown={startResize("n")} className="absolute inset-x-3 top-0 h-1 cursor-n-resize" />
+      <div onPointerDown={startResize("s")} className="absolute inset-x-3 bottom-0 h-1.5 cursor-s-resize" />
+      <div onPointerDown={startResize("e")} className="absolute inset-y-3 right-0 w-1.5 cursor-e-resize" />
+      <div onPointerDown={startResize("w")} className="absolute inset-y-3 left-0 w-1.5 cursor-w-resize" />
+      <div onPointerDown={startResize("ne")} className="absolute right-0 top-0 h-3 w-3 cursor-ne-resize" />
+      <div onPointerDown={startResize("nw")} className="absolute left-0 top-0 h-3 w-3 cursor-nw-resize" />
+      <div onPointerDown={startResize("se")} className="absolute bottom-0 right-0 h-4 w-4 cursor-se-resize">
+        <div className="absolute bottom-[3px] right-[3px] flex flex-col gap-[2px] opacity-70">
+          <span className={cn("h-px w-2.5", isDark ? "bg-white/40" : "bg-black/28")} />
+          <span className={cn("h-px w-1.5 self-end", isDark ? "bg-white/40" : "bg-black/28")} />
+        </div>
+      </div>
+      <div onPointerDown={startResize("sw")} className="absolute bottom-0 left-0 h-3 w-3 cursor-sw-resize" />
     </div>
   );
 }

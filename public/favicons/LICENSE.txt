@@ -1,0 +1,6 @@
+Tab icons in this folder are downloaded from Tabler Icons.
+
+Source: https://github.com/tabler/tabler-icons
+License: MIT
+
+These files are used as non-trademark generic favicon substitutes for the browser tab mock.

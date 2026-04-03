@@ -19,10 +19,17 @@ export type SearchResult = {
   }>;
 };
 
+export type BrowserTabConfig = {
+  id: string;
+  title: string;
+  active?: boolean;
+  kind?: "google" | "docs" | "github" | "openai" | "generic";
+};
+
 export type BrowserWindowConfig = {
   title: string;
   theme: ThemeMode;
-  activeTabTitle: string;
+  tabs: BrowserTabConfig[];
   address: string;
   query: string;
   navItems: string[];
@@ -48,6 +55,86 @@ export type CodexStartupCard = {
   directory: string;
 };
 
+export type TerminalInlineTone =
+  | "plain"
+  | "muted"
+  | "info"
+  | "success"
+  | "danger"
+  | "command"
+  | "flag"
+  | "path"
+  | "accent"
+  | "string"
+  | "number";
+
+export type TerminalInlineToken = {
+  text: string;
+  tone?: TerminalInlineTone;
+};
+
+export type TerminalMarkerTone = "muted" | "success" | "neutral";
+
+export type TerminalLogTextTone = "default" | "muted" | "success" | "danger" | "info";
+
+export type TerminalDiffLine = {
+  kind: "context" | "add" | "remove";
+  before?: string;
+  after?: string;
+  text: string;
+};
+
+export type TerminalLogChild =
+  | {
+      type: "tree";
+      tokens: TerminalInlineToken[];
+    }
+  | {
+      type: "code";
+      language?: string;
+      lines: string[];
+      collapsedLines?: number;
+    }
+  | {
+      type: "output";
+      lines: string[];
+      tone?: TerminalLogTextTone;
+    }
+  | {
+      type: "diff";
+      lines: TerminalDiffLine[];
+    };
+
+export type TerminalLogEntry =
+  | {
+      type: "narrative";
+      text: string;
+      tone?: TerminalLogTextTone;
+      speedMultiplier?: number;
+    }
+  | {
+      type: "divider";
+      speedMultiplier?: number;
+    }
+  | {
+      type: "action";
+      label: "Ran" | "Edited" | "Explored" | "Read" | "Waited";
+      marker?: TerminalMarkerTone;
+      tokens?: TerminalInlineToken[];
+      tone?: TerminalLogTextTone;
+      speedMultiplier?: number;
+      children?: TerminalLogChild[];
+    };
+
+export type TerminalActivityConfig = {
+  speed: number;
+  actionSpeedPattern?: number[];
+  narrativeSpeedPattern?: number[];
+  codeSpeedPattern?: number[];
+  outputSpeedPattern?: number[];
+  items: TerminalLogEntry[];
+};
+
 export type TerminalWindowConfig = {
   id: string;
   title: string;
@@ -59,6 +146,7 @@ export type TerminalWindowConfig = {
   statusLine?: string;
   prompt: string;
   footer: string;
+  activity: TerminalActivityConfig;
 };
 
 export type SimulatorScene = {
