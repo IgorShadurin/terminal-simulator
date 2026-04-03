@@ -1,39 +1,73 @@
 # Terminal Simulator
 
-Terminal Simulator is a configurable Chrome and terminal workspace for demos, landing pages, product mockups, launch videos, and screenshots.
+Terminal Simulator helps you present animated AI coding workflows inside a realistic desktop scene.
 
-It recreates a realistic browser scene with stacked macOS-style windows and animated coding activity, so you can present Codex, Claude, Chrome, Google search results, and other AI or CLI workflows in a way that feels believable on first view.
+It creates a believable Chrome workspace with macOS-style terminals on top, so you can produce launch screenshots, landing page visuals, social assets, product demos, docs graphics, and storytelling mockups for tools like Codex, Claude, and other terminal-first agents. The terminal content is dynamic by default: commands stream in, answers grow, diffs appear, and the scene keeps moving instead of behaving like a static screenshot.
 
-## What You Get
+[![Default workspace](./public/readme/optimized/default-workspace.png)](./public/readme/full/default-workspace.png)
 
-- A full-screen Chrome mock with multiple tabs.
-- Draggable and resizable macOS-style terminal windows.
-- Animated terminal activity for Codex-style coding sessions.
-- Reusable window layouts that you can copy back into the project config.
+[![Three-terminal layout](./public/readme/optimized/three-terminal-layout.png)](./public/readme/full/three-terminal-layout.png)
+
+[![Single focus terminal](./public/readme/optimized/focus-terminal-layout.png)](./public/readme/full/focus-terminal-layout.png)
+
+## Why People Use It
+
+- Show an active, animated AI coding workspace without recording a real session.
+- Create polished screenshots for websites, docs, product pages, and social posts.
+- Mock Codex CLI, Claude workflows, browser research, Chrome tabs, and coding activity in one scene.
+- Reuse one layout across demos, investor decks, launch videos, and portfolio case studies.
+
+## What The Project Includes
+
+- A full-screen Chrome mock with multiple configurable tabs.
+- A Google-style results page that sits inside Chrome.
+- Draggable and resizable terminal windows with macOS window chrome.
+- Animated coding activity with edits, commands, waits, diffs, outputs, and syntax-highlighted code.
+- Dynamic terminal streams that keep updating so the workspace feels alive during demos and captures.
+- Reusable placements that you can export and paste back into the project config.
 - Dark mode and light mode support.
-- Configurable tabs, titles, prompts, placements, sizes, and mocked terminal logs.
 
-## Who This Is For
+## Customize It
 
-Use this project if you need to:
+Use the configuration guide to change browser content, tabs, themes, placements, and terminal activity:
 
-- build a hero section for an AI coding product
-- create marketing screenshots without recording a real session
-- mock Codex, Claude, or other terminal-first workflows
-- present a browser plus agent workspace in a realistic way
-- reuse one layout across product pages, decks, and social assets
+- [Configuration Guide](./docs/configuration.md)
 
-## Default Scene
+## Default Experience
 
-The default setup shows:
+Out of the box, the project opens with:
 
-- Chrome in dark mode
-- a Google-style search results page about Next.js
-- multiple active tabs
-- six animated terminal windows on top of the browser
-- Codex CLI-inspired terminal streams with different speeds and different tasks
+- Chrome in dark mode.
+- A Next.js search scene inside Google-style results.
+- Six active terminal windows layered over the browser.
+- Codex CLI-inspired streams with different speeds, different tasks, and different output patterns.
 
-## Quick Start
+## Good Fit For
+
+This project is useful if you are building:
+
+- AI developer tool landing pages
+- launch screenshots and teaser visuals
+- product demo scenes
+- presentation backgrounds
+- SaaS hero sections
+- interactive storytelling for coding agents
+- portfolio visuals for AI, terminal, or browser-based tools
+
+## Reuse Window Layouts
+
+Move and resize the windows in the browser, then press:
+
+- `Cmd+C` on macOS
+- `Ctrl+C` on Windows or Linux
+
+The current terminal placements are copied in a ready-to-paste config block.
+
+That makes it easy to tune a layout visually, export it, and reuse it later in the project.
+
+## Technical Footer
+
+Run locally:
 
 ```bash
 npm install
@@ -42,79 +76,20 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-## How To Customize
-
-All customization is done in code.
-
-Main file:
-- [lib/scene-data.ts](./lib/scene-data.ts)
-
-Types:
-- [lib/simulator-types.ts](./lib/simulator-types.ts)
-
-You can change:
-
-- browser theme
-- search query
-- Chrome tabs and titles
-- terminal titles
-- terminal themes
-- window positions and sizes
-- mocked coding activity
-- animation speed patterns
-
-## Save A Layout
-
-Move and resize the windows in the browser.
-
-Then press:
-
-- `Cmd+C` on macOS
-- `Ctrl+C` on Windows or Linux
-
-The current window placements are copied in a ready-to-paste config format.
-
-You can paste that export back into [lib/scene-data.ts](./lib/scene-data.ts) and reuse the exact layout later.
-
-## Why It Looks Better Than A Static Mock
-
-This project is designed to feel active instead of flat.
-
-- Each terminal has different content.
-- Each terminal runs at a different speed.
-- Code, diffs, outputs, waits, and edits are rendered as separate log actions.
-- The browser and terminal layers are configurable without rewriting the UI.
-
-## Typical Use Cases
-
-- AI product landing pages
-- startup demos
-- product teaser videos
-- launch screenshots
-- portfolio case studies
-- presentation backgrounds
-- interactive storytelling for developer tools
-
-## Technical Footer
-
 Framework:
 - Next.js
 - TypeScript
 - Tailwind CSS 4
 
-Key project files:
-- `app/page.tsx`: page entry
-- `components/browser/chrome-browser.tsx`: Chrome shell
-- `components/browser/google-results-page.tsx`: Google-style results UI
-- `components/terminal/terminal-window.tsx`: draggable and resizable terminal window
-- `components/terminal/codex-terminal-content.tsx`: animated terminal log renderer
-- `components/terminal/terminal-code-line.tsx`: syntax-highlighted code line renderer
-- `components/simulator/terminal-simulator.tsx`: stage composition and placement export
-- `lib/codex-terminal-mocks.ts`: default terminal activity mocks
-- `lib/scene-data.ts`: editable scene configuration
-- `lib/simulator-types.ts`: typed config model
+Key files:
+- `components/browser/chrome-browser.tsx`
+- `components/browser/google-results-page.tsx`
+- `components/terminal/terminal-window.tsx`
+- `components/terminal/codex-terminal-content.tsx`
+- `components/terminal/terminal-code-line.tsx`
+- `components/simulator/terminal-simulator.tsx`
 
 Notes:
 - Browser tab icons are local SVG assets in `public/favicons`.
 - Terminal streams are capped in memory so the animation can run indefinitely without unbounded growth.
-- The default search content is based on official Next.js documentation and the `vercel/next.js` repository.
+- The default browser content is based on official Next.js documentation and the `vercel/next.js` repository.

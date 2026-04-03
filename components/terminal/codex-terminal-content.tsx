@@ -257,6 +257,7 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
   const streamRef = useRef<HTMLDivElement | null>(null);
   const nextIndexRef = useRef(0);
   const cycleRef = useRef(0);
+  const emissionRef = useRef(0);
   const [streamItems, setStreamItems] = useState<RenderedStreamItem[]>([]);
   const flattened = useMemo(() => flattenActivity(terminal.activity, terminal.id), [terminal.activity, terminal.id]);
 
@@ -265,6 +266,7 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
 
     nextIndexRef.current = 0;
     cycleRef.current = 0;
+    emissionRef.current = 0;
 
     let cancelled = false;
     let timeout: number | undefined;
@@ -292,7 +294,7 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
       timeout = window.setTimeout(() => {
         const emittedItem = {
           ...item,
-          id: `${item.id}-cycle-${cycleRef.current}`,
+          id: `${item.id}-emit-${emissionRef.current++}`,
         };
 
         setStreamItems((current) => {
@@ -358,7 +360,7 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
         data-terminal-log={terminal.id}
         data-stream-count={streamItems.length}
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto rounded-[6px] border px-3 py-3",
+          "terminal-scroll-hidden min-h-0 flex-1 overflow-y-auto rounded-[6px] border px-3 py-3",
           contentSizeClass,
           isDark ? "border-white/10 bg-[#202532] text-[#e5e7eb]" : "border-[#d7d9dd] bg-[#ffffff] text-[#303235]",
         )}
