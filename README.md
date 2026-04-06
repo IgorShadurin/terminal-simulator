@@ -4,6 +4,8 @@ Terminal Simulator helps you present animated AI coding workflows inside a reali
 
 It creates a believable Chrome workspace with macOS-style terminals on top, so you can produce launch screenshots, landing page visuals, social assets, product demos, docs graphics, and storytelling mockups for tools like Codex, Claude, and other terminal-first agents. The terminal content is dynamic by default: commands stream in, answers grow, diffs appear, and the scene keeps moving instead of behaving like a static screenshot.
 
+[![Terminal simulator demo video preview](./public/readme/terminal-simulator-demo-preview.jpg)](./public/readme/terminal-simulator-demo.mp4)
+
 [![Default workspace](./public/readme/optimized/default-workspace.png)](./public/readme/full/default-workspace.png)
 
 [![Three-terminal layout](./public/readme/optimized/three-terminal-layout.png)](./public/readme/full/three-terminal-layout.png)
