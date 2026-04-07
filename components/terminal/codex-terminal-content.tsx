@@ -266,7 +266,6 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
 
     nextIndexRef.current = 0;
     cycleRef.current = 0;
-    emissionRef.current = 0;
 
     let cancelled = false;
     let timeout: number | undefined;
@@ -320,7 +319,6 @@ export function CodexTerminalContent({ terminal, density }: CodexTerminalContent
       if (timeout) window.clearTimeout(timeout);
     };
   }, [
-    density,
     flattened,
     terminal.activity.actionSpeedPattern,
     terminal.activity.codeSpeedPattern,
