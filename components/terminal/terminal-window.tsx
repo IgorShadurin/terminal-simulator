@@ -32,6 +32,8 @@ export function TerminalWindow({ isFront, onFocus, onPlacementChange, placement,
   const windowRef = useRef<HTMLDivElement | null>(null);
   const [density, setDensity] = useState<"micro" | "compact" | "regular" | "roomy">("regular");
   const isDark = terminal.theme === "dark";
+  const visualStyle = terminal.visualStyle ?? "default";
+  const isMatrix = visualStyle === "matrix";
 
   useEffect(() => {
     const element = windowRef.current;
@@ -168,17 +170,24 @@ export function TerminalWindow({ isFront, onFocus, onPlacementChange, placement,
     <div ref={windowRef} style={style} className="absolute touch-none select-none" onPointerDown={() => onFocus(terminal.id)}>
       <MacWindowFrame
         className={cn(
-          "h-full w-full shadow-[0_14px_30px_rgba(15,23,42,0.2)]",
-          isDark ? "bg-[#1f2430]" : "bg-[#ffffff]",
+          "h-full w-full",
+          isMatrix
+            ? "border-[#1f5f1f] bg-[#060a06] shadow-[0_0_0_1px_rgba(34,197,94,0.24),0_0_24px_rgba(34,197,94,0.18)]"
+            : "shadow-[0_14px_30px_rgba(15,23,42,0.2)]",
+          !isMatrix && (isDark ? "bg-[#1f2430]" : "bg-[#ffffff]"),
         )}
-        contentClassName={isDark ? "bg-[#1f2430]" : "bg-[#ffffff]"}
+        contentClassName={isMatrix ? "bg-[#060a06]" : isDark ? "bg-[#1f2430]" : "bg-[#ffffff]"}
         header={
         <header
           onPointerDown={startDrag}
           className={cn(
             "relative flex cursor-grab items-center justify-center border-b px-3",
             density === "micro" ? "h-[28px]" : density === "compact" ? "h-[30px]" : "h-[32px]",
-            isDark ? "border-white/8 bg-[#2b313d] text-[#cfd5df]" : "border-black/8 bg-[#f6f6f7] text-[#5f6368]",
+            isMatrix
+              ? "border-[#1f5f1f] bg-[#091109] text-[#6dff8f]"
+              : isDark
+                ? "border-white/8 bg-[#2b313d] text-[#cfd5df]"
+                : "border-black/8 bg-[#f6f6f7] text-[#5f6368]",
           )}
         >
           <div className="absolute left-3 top-1/2 -translate-y-1/2">
@@ -188,6 +197,7 @@ export function TerminalWindow({ isFront, onFocus, onPlacementChange, placement,
             className={cn(
               "max-w-[calc(100%-96px)] truncate text-center font-semibold tracking-[-0.01em]",
               density === "micro" ? "text-[9px]" : "text-[11px]",
+              isMatrix && "text-[#87ffa4]",
             )}
           >
             {terminal.title}
@@ -206,8 +216,8 @@ export function TerminalWindow({ isFront, onFocus, onPlacementChange, placement,
       <div onPointerDown={startResize("nw")} className="absolute left-0 top-0 h-3 w-3 cursor-nw-resize" />
       <div onPointerDown={startResize("se")} className="absolute bottom-0 right-0 h-4 w-4 cursor-se-resize">
         <div className="absolute bottom-[3px] right-[3px] flex flex-col gap-[2px] opacity-70">
-          <span className={cn("h-px w-2.5", isDark ? "bg-white/40" : "bg-black/28")} />
-          <span className={cn("h-px w-1.5 self-end", isDark ? "bg-white/40" : "bg-black/28")} />
+          <span className={cn("h-px w-2.5", isMatrix ? "bg-[#49d96a]/70" : isDark ? "bg-white/40" : "bg-black/28")} />
+          <span className={cn("h-px w-1.5 self-end", isMatrix ? "bg-[#49d96a]/70" : isDark ? "bg-white/40" : "bg-black/28")} />
         </div>
       </div>
       <div onPointerDown={startResize("sw")} className="absolute bottom-0 left-0 h-3 w-3 cursor-sw-resize" />

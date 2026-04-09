@@ -2,10 +2,12 @@
 
 import { Highlight } from "prism-react-renderer";
 import { cn } from "@/lib/utils";
+import type { TerminalVisualStyle } from "@/lib/simulator-types";
 
 type TerminalCodeLineProps = {
   code: string;
   isDark: boolean;
+  visualStyle?: TerminalVisualStyle;
   language?: string;
   lineNumber?: number;
   className?: string;
@@ -37,7 +39,21 @@ function normalizeLanguage(language?: string) {
   }
 }
 
-function tokenClass(types: string[], isDark: boolean) {
+function tokenClass(types: string[], isDark: boolean, isMatrix: boolean) {
+  if (isMatrix) {
+    if (types.includes("comment")) return "text-[#3b8d4d]";
+    if (types.includes("keyword")) return "text-[#7dff97]";
+    if (types.includes("string")) return "text-[#53e66f]";
+    if (types.includes("number")) return "text-[#89ff8f]";
+    if (types.includes("function")) return "text-[#6bff8d]";
+    if (types.includes("tag")) return "text-[#6dff8f]";
+    if (types.includes("attr-name")) return "text-[#79f58d]";
+    if (types.includes("attr-value")) return "text-[#4dd96a]";
+    if (types.includes("operator") || types.includes("punctuation")) return "text-[#3ec45a]";
+    if (types.includes("property")) return "text-[#63e07a]";
+    return "text-[#9bffb4]";
+  }
+
   if (types.includes("comment")) return isDark ? "text-[#8b95a7]" : "text-[#8c8f97]";
   if (types.includes("keyword")) return isDark ? "text-[#c792ea]" : "text-[#7c3aed]";
   if (types.includes("string")) return isDark ? "text-[#c3e88d]" : "text-[#2f9b50]";
@@ -51,7 +67,9 @@ function tokenClass(types: string[], isDark: boolean) {
   return isDark ? "text-[#e2e8f0]" : "text-[#4da75a]";
 }
 
-export function TerminalCodeLine({ className, code, isDark, language, lineNumber }: TerminalCodeLineProps) {
+export function TerminalCodeLine({ className, code, isDark, visualStyle, language, lineNumber }: TerminalCodeLineProps) {
+  const isMatrix = visualStyle === "matrix";
+
   return (
     <Highlight code={code} language={normalizeLanguage(language)}>
       {({ tokens, getLineProps, getTokenProps }) => {
@@ -62,7 +80,7 @@ export function TerminalCodeLine({ className, code, isDark, language, lineNumber
             className={cn("flex gap-2 whitespace-pre-wrap break-words", className)}
           >
             {typeof lineNumber === "number" ? (
-              <span className={cn("shrink-0 select-none", isDark ? "text-[#707887]" : "text-[#9aa0a6]")}>
+              <span className={cn("shrink-0 select-none", isMatrix ? "text-[#2f7f43]" : isDark ? "text-[#707887]" : "text-[#9aa0a6]")}>
                 {String(lineNumber).padStart(2, "0")}
               </span>
             ) : null}
@@ -71,7 +89,7 @@ export function TerminalCodeLine({ className, code, isDark, language, lineNumber
                 <span
                   key={tokenIndex}
                   {...getTokenProps({ token })}
-                  className={cn(tokenClass(token.types, isDark))}
+                  className={cn(tokenClass(token.types, isDark, isMatrix))}
                 />
               ))}
             </span>

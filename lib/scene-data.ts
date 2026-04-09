@@ -1,4 +1,4 @@
-import type { SimulatorScene, TerminalWindowConfig, WindowPlacement } from "@/lib/simulator-types";
+import type { SimulatorScene, TerminalVisualStyle, TerminalWindowConfig, WindowPlacement } from "@/lib/simulator-types";
 import { terminalActivities } from "@/lib/codex-terminal-mocks";
 
 const startup = {
@@ -7,8 +7,14 @@ const startup = {
   directory: "~/web/terminal-simulator",
 };
 
+// Toggle terminal look-and-feel here: "default" or "matrix".
+const terminalVisualStyle: TerminalVisualStyle = "default";
+
 function terminal(config: TerminalWindowConfig): TerminalWindowConfig {
-  return config;
+  return {
+    ...config,
+    visualStyle: config.visualStyle ?? terminalVisualStyle,
+  };
 }
 
 export const terminalPlacements = {

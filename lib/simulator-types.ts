@@ -1,4 +1,5 @@
 export type ThemeMode = "dark" | "light";
+export type TerminalVisualStyle = "default" | "matrix";
 
 export type WindowPlacement = {
   top: number;
@@ -140,6 +141,7 @@ export type TerminalWindowConfig = {
   title: string;
   appName: string;
   theme: ThemeMode;
+  visualStyle?: TerminalVisualStyle;
   placement: WindowPlacement;
   startup: CodexStartupCard;
   tip: string;
